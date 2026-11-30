@@ -273,9 +273,10 @@
           <div class="p-3 rounded bg-dark border border-info border-opacity-50 mb-3">
             <div class="row align-items-center gy-2">
               <div class="col-lg-8">
-                <div class="d-flex align-items-center gap-2 mb-1">
-                  <span class="badge bg-success text-white fw-bold px-2 py-1">
-                    <i class="bi bi-check-circle-fill me-1"></i>SINYAL BELI TERPICU (TRANSAKSI #{{ loop.index }})
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <span class="signal-buy-badge">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>SINYAL BELI TERPICU (TRANSAKSI #{{ loop.index }})</span>
                   </span>
                   <span class="text-info font-mono-num fw-bold">Tanggal Sinyal: {{ t.signal_date_str }} (Penutupan Pasar)</span>
                 </div>
@@ -430,11 +431,19 @@
 
                 <!-- Narasi Penjelasan Sistem Saat Itu -->
                 <div class="p-2 rounded mb-3" style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);">
-                  <div class="small fw-bold text-info mb-1">
+                  <div class="signal-narration-title mb-1">
                     <i class="bi bi-chat-quote-fill me-1"></i>Alasan Munculnya Sinyal BELI ({{ t.signal_date_str }}):
                   </div>
                   <div class="small text-light lh-base">
                     {{ snap.explanation }}
+                  </div>
+                  <div class="signal-buy-callout">
+                    <span class="signal-buy-callout-label">
+                      <i class="bi bi-cpu me-1"></i>Rekomendasi sistem saat sinyal
+                    </span>
+                    <span class="signal-buy-callout-value">
+                      <i class="bi bi-check-circle-fill me-1"></i>BELI
+                    </span>
                   </div>
                 </div>
 

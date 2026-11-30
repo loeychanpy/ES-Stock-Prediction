@@ -6,7 +6,7 @@ def build_explanation(decision: str, buy_fired: list, hold_fired: list,
     if not signal_valid:
         return (
             "Filter Validasi Tahap 3 belum terpenuhi (tren belum naik SMA20 > SMA50 "
-            "atau harga tidak dekat titik terendah 5 hari). Rekomendasi: TAHAN."
+            "atau harga tidak dekat titik terendah lokal). Rekomendasi: TAHAN."
         )
     if not has_previous:
         return ("Data hari sebelumnya tidak tersedia, sehingga kejadian menyentuh/melewati "

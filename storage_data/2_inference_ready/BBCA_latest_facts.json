@@ -2,44 +2,44 @@
     "metadata": {
         "ticker": "BBCA.JK",
         "code": "BBCA",
-        "date": "2026-11-20",
-        "timestamp_update": "2026-11-21 11:48:31 WIB",
-        "status_data": "FINAL (EOD)",
+        "date": "2026-11-30",
+        "timestamp_update": "2026-11-30 15:05:45 WIB",
+        "status_data": "SEMENTARA (Intraday Delayed ~15m)",
         "source_csv_file": "C:\\Users\\Pongo\\OneDrive\\Dokumen\\TUGAS SEM 5\\Expert System\\Code\\storage_data\\2_inference_ready\\BBCA_clean_indicators.csv"
     },
     "price_volume": {
-        "open": 5600.0,
-        "high": 5675.0,
-        "low": 5525.0,
-        "close": 5550.0,
-        "volume": 147637100
+        "open": 6000.0,
+        "high": 6150.0,
+        "low": 5950.0,
+        "close": 5950.0,
+        "volume": 197034200
     },
     "indicator_inputs": {
-        "rsi_14": 52.8974,
-        "macd_hist": 86.3024,
-        "bb_pct_b": 0.7579
+        "rsi_14": 63.1399,
+        "macd_hist": 74.2098,
+        "bb_pct_b": 0.8521
     },
     "previous_inputs": {
-        "rsi_14": 56.1598,
-        "macd_hist": 100.4683,
-        "bb_pct_b": 0.8739
+        "rsi_14": 63.7995,
+        "macd_hist": 78.3149,
+        "bb_pct_b": 0.8994
     },
     "previous2_inputs": {
-        "rsi_14": 59.5713,
-        "macd_hist": 105.8472,
-        "bb_pct_b": 1.0165
+        "rsi_14": 61.3122,
+        "macd_hist": 76.4158,
+        "bb_pct_b": 0.8683
     },
     "validation_filter": {
-        "sma_20": 5254.25,
-        "sma_50": 5677.1,
+        "sma_20": 5502.4833,
+        "sma_50": 5614.6933,
         "is_uptrend": false,
-        "local_min_n": 5425.0,
-        "near_local_min": true,
+        "local_min_n": 5393.3543,
+        "near_local_min": false,
         "signal_valid": false
     },
     "risk_management": {
-        "atr_14": 203.8335,
-        "initial_sl_estimate": 5346.17,
-        "initial_tp_estimate": 5957.67
+        "atr_14": 197.8298,
+        "initial_sl_estimate": 5752.17,
+        "initial_tp_estimate": 6345.66
     }
 }

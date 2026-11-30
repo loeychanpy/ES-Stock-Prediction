@@ -4,6 +4,10 @@
 {% set near_txt = ('%.1f'|format(params.near_pct))|replace('.', ',') %}
 {% set tp_txt = ('%.1f'|format(params.tp_mult))|replace('.', ',') %}
 {% set sl_txt = ('%.1f'|format(params.sl_mult))|replace('.', ',') %}
+{% set n_ok = 4 <= params.n_days <= 7 %}
+{% set tol_ok = 2 <= params.near_pct <= 3 %}
+{% set tp_ok = 1.5 <= params.tp_mult <= 2.5 %}
+{% set sl_ok = 0.9 <= params.sl_mult <= 1.5 %}
 <div class="param-help">
   <button class="param-help-toggle" type="button"
           data-bs-toggle="collapse" data-bs-target="#paramHelpBody"
@@ -16,235 +20,113 @@
   <div class="collapse" id="paramHelpBody">
     <div class="param-help-body">
 
-      <div class="row g-3">
-        <!-- NPMM & Toleransi -->
-        <div class="col-lg-6">
-          <h6><i class="bi bi-bullseye me-1"></i> NPMM &amp; Toleransi</h6>
-          <p>
-            <strong>NPMM</strong> mengukur seberapa dekat harga penutupan dengan
-            <em>minimum lokal</em> N hari sebelumnya. Sistem mengambil
-            <code>Low</code> terendah dari <strong>N hari sebelum</strong>
-            hari ini (hari ini tidak ikut dihitung) sebagai acuan.
-          </p>
-          <p class="mb-1">
-            <strong>Toleransi</strong> adalah lebar pita di sekitar acuan tersebut,
-            diukur <strong>dua arah</strong>:
-          </p>
-          <p class="param-help-formula">
-            |Close &minus; Acuan| &le; Acuan &times; {{ near_txt }}%
-          </p>
-          <p class="mb-0">
-            Sedikit menembus ke bawah masih dianggap wajar (<em>false breakdown</em>),
-            tetapi jika tertembus lebih dalam dari toleransi, support dianggap gagal.
-            Contoh: acuan 5.000 dengan toleransi 3% &rarr; pita 4.850&ndash;5.150.
-          </p>
-        </div>
-
-        <!-- TP & SL -->
-        <div class="col-lg-6">
-          <h6><i class="bi bi-shield-check me-1"></i> Take Profit &amp; Stop Loss</h6>
-          <p>
-            TP dan SL dihitung dari <strong>ATR (14)</strong>, yaitu rata-rata
-            rentang pergerakan harga harian. ATR dipakai agar jarak target
-            menyesuaikan volatilitas saham, bukan angka rupiah yang tetap.
-          </p>
-          <p class="param-help-formula">
-            TP = Harga acuan + ({{ tp_txt }} &times; ATR) &nbsp;&bull;&nbsp;
-            SL = Harga acuan &minus; ({{ sl_txt }} &times; ATR)
-          </p>
-          <p class="mb-0">
-            Harga acuan: <strong>Close hari sinyal</strong> di dashboard, dan
-            <strong>Open hari berikutnya</strong> saat backtest (bebas look-ahead).
-            Dengan setelan sekarang, potensi untung {{ tp_txt }}&times; risiko
-            ({{ tp_txt }} : {{ sl_txt }}), sebelum fee. ATR diambil dari hari sinyal,
-            jadi TP dan SL tidak berubah selama posisi terbuka.
-          </p>
-        </div>
-      </div>
-
-      <hr class="param-help-divider">
-
-      <!-- Akibat tiap nilai -->
-      <h6><i class="bi bi-table me-1"></i> Akibat tiap nilai (hasil uji 3 saham, data &plusmn;3 tahun)</h6>
-      <p class="mb-2">
-        Setelan aktif: <strong>N = {{ params.n_days }} hari</strong>,
-        toleransi <strong>{{ near_txt }}%</strong>,
-        TP <strong>{{ tp_txt }}&times;ATR</strong>,
-        SL <strong>{{ sl_txt }}&times;ATR</strong>.
-        Angka berikut adalah rata-rata BBCA, BBRI, dan TLKM; parameter lain
-        memakai nilai default saat satu parameter diuji. Default <strong>5 hari</strong>
-        dipilih karena mewakili satu minggu bursa, dan <strong>3%</strong> karena
-        kira-kira selebar satu ATR harian &mdash; keduanya berada di tengah rentang
-        yang paling seimbang di bawah ini.
+      <p class="mb-1">
+        Empat pengaturan ini menentukan seberapa sering sinyal muncul dan seberapa
+        besar target untung atau rugi.
+      </p>
+      <p class="mb-3 param-help-muted">
+        Nilai default sudah seimbang. Ubah hanya jika ingin lebih selektif atau lebih agresif.
       </p>
 
-      <div class="row g-3">
-        <!-- N -->
-        <div class="col-xl-6">
-          <p class="param-help-subtitle">N-Hari Min Low (default 5 hari)</p>
-          <table class="table table-sm param-help-table param-help-values mb-0">
-            <tbody>
-              <tr>
-                <td>2&ndash;3 hari</td>
-                <td>Low cepat berubah; sinyal naik ke 55, return 11,9%, drawdown &minus;11,1%. Rawan terpicu noise 1&ndash;2 hari.</td>
-              </tr>
-              <tr class="param-help-good">
-                <td>4&ndash;7 hari <span class="param-help-tag">Disarankan</span></td>
-                <td>Satu minggu bursa; 49 sinyal, win rate 52,6%, return 10,8%, drawdown &minus;10,7%.</td>
-              </tr>
-              <tr>
-                <td>8&ndash;15 hari</td>
-                <td>Low lebih dalam dan stabil; sinyal turun ke 31, win rate 54,0%, tetapi return 7,9% karena entry makin telat.</td>
-              </tr>
-              <tr>
-                <td>&gt;15 hari</td>
-                <td>Low sudah lama; sinyal tinggal 20, win rate 43,9%, return 4,9%. Banyak peluang terlewat.</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="row g-2 g-lg-3">
+        <!-- NPMM -->
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-bar-chart-steps"></i> NPMM &mdash; N Hari</span>
+              <span class="param-chip {{ 'is-good' if n_ok else 'is-warn' }}">{{ params.n_days }} hari</span>
+            </div>
+            <p class="param-card-desc">Rentang hari untuk mencari harga terendah sebagai acuan.</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu pendek</span><span>seimbang</span><span>terlalu panjang</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>2&ndash;3 hari</strong> &mdash; sinyal lebih sering, tapi mudah ikut noise.</li>
+              <li><strong>4&ndash;7 hari</strong> &mdash; seimbang, mendekati satu minggu bursa.</li>
+              <li><strong>&gt;15 hari</strong> &mdash; acuan jadi low lama, sinyal makin langka.</li>
+            </ul>
+          </div>
         </div>
 
         <!-- Toleransi -->
-        <div class="col-xl-6">
-          <p class="param-help-subtitle">Toleransi (default 3%)</p>
-          <table class="table table-sm param-help-table param-help-values mb-0">
-            <tbody>
-              <tr>
-                <td>0,5&ndash;1%</td>
-                <td>Terlalu ketat: hanya 6 sinyal, win rate 22,2%, return &minus;1,1%. Harga jarang menempel persis di low.</td>
-              </tr>
-              <tr>
-                <td>2%</td>
-                <td>Selektif: 22 sinyal, win rate tertinggi 61,9%, return 6,3%. Cocok untuk saham yang pergerakannya tenang.</td>
-              </tr>
-              <tr class="param-help-good">
-                <td>2&ndash;3% <span class="param-help-tag">Disarankan</span></td>
-                <td>3% kira-kira 1&times;ATR harian: 49 sinyal, win rate 52,6%, return tertinggi 10,8%, drawdown &minus;10,7%. Masih ada ruang untuk wick.</td>
-              </tr>
-              <tr>
-                <td>&gt;3&ndash;5%</td>
-                <td>Mulai longgar: 4% &rarr; 62 sinyal, win rate 48,1%, return 7,4%; 5% &rarr; 74 sinyal, win rate 42,6%, return 1,7%, drawdown &minus;14,5%.</td>
-              </tr>
-              <tr>
-                <td>&gt;5%</td>
-                <td>NPMM nyaris tidak menyaring: 10% &rarr; 92 sinyal, win rate 37,6%, return &minus;7,6%, drawdown &minus;19,1%. Harga yang sudah jauh dari low ikut dianggap dekat.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-arrows-expand"></i> Toleransi</span>
+              <span class="param-chip {{ 'is-good' if tol_ok else 'is-warn' }}">{{ near_txt }}%</span>
+            </div>
+            <p class="param-card-desc">Seberapa jauh harga boleh bergerak dari low dan masih dianggap dekat.</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu ketat</span><span>pas</span><span>terlalu longgar</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>&lt;1%</strong> &mdash; harga hampir tidak pernah dianggap dekat.</li>
+              <li><strong>2&ndash;3%</strong> &mdash; seimbang, masih memberi ruang untuk wick.</li>
+              <li><strong>&gt;5%</strong> &mdash; terlalu longgar, filter hampir tidak bekerja.</li>
+            </ul>
+          </div>
         </div>
 
         <!-- TP -->
-        <div class="col-xl-6">
-          <p class="param-help-subtitle">Take Profit (default 2&times;ATR)</p>
-          <table class="table table-sm param-help-table param-help-values mb-0">
-            <tbody>
-              <tr>
-                <td>1&times;</td>
-                <td>Cepat kena TP: win rate 67,4%, tetapi return hanya 7,8% karena untung per transaksi kecil.</td>
-              </tr>
-              <tr class="param-help-good">
-                <td>1,5&ndash;2,5&times; <span class="param-help-tag">Disarankan</span></td>
-                <td>2&times; (default): win rate 52,6%, return tertinggi 10,8%, drawdown &minus;10,7%; rasio 2:1 terhadap SL.</td>
-              </tr>
-              <tr>
-                <td>3&times;</td>
-                <td>Butuh pergerakan lebih besar: win rate turun ke 34,3%, return 2,9%, drawdown &minus;15,9%.</td>
-              </tr>
-              <tr>
-                <td>&ge;4&times;</td>
-                <td>TP jarang kena: win rate 26,6%, return 2,6%, drawdown &minus;16,7%; banyak posisi ditutup SL atau akhir data.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-graph-up-arrow"></i> Take Profit</span>
+              <span class="param-chip {{ 'is-good' if tp_ok else 'is-warn' }}">{{ tp_txt }}&times; ATR</span>
+            </div>
+            <p class="param-card-desc">Target untung, dihitung dari ayunan harga harian (ATR).</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu cepat</span><span>pas</span><span>terlalu jauh</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>1&times;</strong> &mdash; cepat tercapai, tapi untung per transaksi kecil.</li>
+              <li><strong>2&times;</strong> &mdash; seimbang, target dua kali risiko.</li>
+              <li><strong>&ge;3&times;</strong> &mdash; jarang tercapai, win rate ikut turun.</li>
+            </ul>
+          </div>
         </div>
 
         <!-- SL -->
-        <div class="col-xl-6">
-          <p class="param-help-subtitle">Stop Loss (default 1&times;ATR)</p>
-          <table class="table table-sm param-help-table param-help-values mb-0">
-            <tbody>
-              <tr>
-                <td>0,5&ndash;0,75&times;</td>
-                <td>Stop terlalu rapat: sering kena noise; win rate 34,8&ndash;39,5%, return 2,3&ndash;2,9%.</td>
-              </tr>
-              <tr class="param-help-good">
-                <td>1&times; <span class="param-help-tag">Disarankan</span></td>
-                <td>Win rate 52,6%, return 10,8%, drawdown &minus;10,7% &mdash; kombinasi terbaik pada pengujian ini.</td>
-              </tr>
-              <tr>
-                <td>1,5&times;</td>
-                <td>Lebih tahan noise: win rate naik ke 60,9%, tetapi return turun ke 4,8% dan drawdown melebar ke &minus;16,9%.</td>
-              </tr>
-              <tr>
-                <td>&ge;2&times;</td>
-                <td>Risiko per transaksi terlalu besar: return 1,2%, drawdown &minus;18,7%. Satu kerugian menghapus beberapa keuntungan.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-shield-exclamation"></i> Stop Loss</span>
+              <span class="param-chip {{ 'is-good' if sl_ok else 'is-warn' }}">{{ sl_txt }}&times; ATR</span>
+            </div>
+            <p class="param-card-desc">Batas rugi per transaksi, juga dihitung dari ATR.</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu rapat</span><span>pas</span><span>terlalu lebar</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>0,5&times;</strong> &mdash; sering kena noise sebelum harga bergerak.</li>
+              <li><strong>1&times;</strong> &mdash; seimbang, memberi ruang gerak wajar.</li>
+              <li><strong>&ge;2&times;</strong> &mdash; rugi per transaksi terlalu besar.</li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      <p class="param-help-summary mb-0">
-        <strong>Ringkas:</strong> N 4&ndash;7 hari, toleransi 2&ndash;3%, TP 2&times;ATR
-        (1,5&ndash;2,5&times; masih wajar), dan SL 1&times;ATR adalah rentang yang paling
-        seimbang pada pengujian ini. Toleransi 1% terlalu ketat (hampir tidak ada sinyal),
-        sedangkan di atas 3% sinyal memang bertambah tetapi win rate dan return cenderung
-        turun serta drawdown membesar. Angka uji memakai fee 0,15% beli dan 0,25% jual,
-        dan bisa berbeda untuk saham lain &mdash; selalu cek hasilnya di halaman Backtest
-        sebelum memakai setelan baru.
-      </p>
-
-      <hr class="param-help-divider">
-
-      <!-- Indikator -->
-      <h6><i class="bi bi-sliders me-1"></i> Setelan indikator (tetap di kode)</h6>
-      <div class="table-responsive">
-        <table class="table table-sm param-help-table mb-2">
-          <thead>
-            <tr>
-              <th style="width: 22%;">Indikator</th>
-              <th style="width: 26%;">Setelan</th>
-              <th>Fungsi dalam sistem</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>SMA</td>
-              <td>20 &amp; 50 periode</td>
-              <td>Filter tren: sinyal hanya valid bila SMA 20 &gt; SMA 50.</td>
-            </tr>
-            <tr>
-              <td>RSI</td>
-              <td>14, <em>Wilder smoothing</em></td>
-              <td>Pemicu sentuh 30 dari atas (BELI) dan 70 dari bawah (TAHAN); syarat RSI &lt; 70 pada R2/R4/R5.</td>
-            </tr>
-            <tr>
-              <td>MACD Histogram</td>
-              <td>12 / 26 / 9</td>
-              <td>Histogram melewati 0 ke atas = BELI, ke bawah = TAHAN.</td>
-            </tr>
-            <tr>
-              <td>Bollinger %B</td>
-              <td>20 periode, 2&sigma;</td>
-              <td>Pemicu saat menyentuh/menembus garis 0, 0.5, dan 1.</td>
-            </tr>
-            <tr>
-              <td>ATR</td>
-              <td>14, <em>Wilder smoothing</em></td>
-              <td>Dasar perhitungan TP dan SL; bukan pemicu arah.</td>
-            </tr>
-            <tr>
-              <td>Volume</td>
-              <td>SMA 20</td>
-              <td>Hanya pendukung visual grafik, tidak dipakai aturan pakar.</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="param-tip">
+        <i class="bi bi-stars"></i>
+        <span><strong>Rekomendasi:</strong> N 4&ndash;7 &middot; Toleransi 2&ndash;3% &middot; TP 2&times; ATR &middot; SL 1&times; ATR</span>
       </div>
-      <p class="mb-0 param-help-note">
-        Periode indikator dikunci agar aturan R1&ndash;R10 tetap konsisten.
-        Yang bisa diubah dari form hanya N-Hari, toleransi, TP, dan SL.
-        Fee 0,15% (beli) dan 0,25% (jual) hanya diterapkan pada halaman backtest.
+
+      <p class="param-help-foot mb-0">
+        Indikator dikunci: SMA 20/50 &middot; RSI 14 &middot; MACD 12/26/9 &middot;
+        %B 20/2 &middot; ATR 14. Pengujian memakai 3 saham dan data &plusmn;3 tahun;
+        hasil saham lain bisa berbeda, jadi cek dulu di halaman Backtest.
       </p>
 
     </div>

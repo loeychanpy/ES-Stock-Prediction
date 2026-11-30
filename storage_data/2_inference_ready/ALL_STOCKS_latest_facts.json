@@ -3,135 +3,135 @@
         "metadata": {
             "ticker": "BBCA.JK",
             "code": "BBCA",
-            "date": "2026-11-20",
-            "timestamp_update": "2026-11-21 11:48:31 WIB",
-            "status_data": "FINAL (EOD)",
+            "date": "2026-11-30",
+            "timestamp_update": "2026-11-30 15:05:45 WIB",
+            "status_data": "SEMENTARA (Intraday Delayed ~15m)",
             "source_csv_file": "C:\\Users\\Pongo\\OneDrive\\Dokumen\\TUGAS SEM 5\\Expert System\\Code\\storage_data\\2_inference_ready\\BBCA_clean_indicators.csv"
         },
         "price_volume": {
-            "open": 5600.0,
-            "high": 5675.0,
-            "low": 5525.0,
-            "close": 5550.0,
-            "volume": 147637100
+            "open": 6000.0,
+            "high": 6150.0,
+            "low": 5950.0,
+            "close": 5950.0,
+            "volume": 197034200
         },
         "indicator_inputs": {
-            "rsi_14": 52.8974,
-            "macd_hist": 86.3024,
-            "bb_pct_b": 0.7579
+            "rsi_14": 63.1399,
+            "macd_hist": 74.2098,
+            "bb_pct_b": 0.8521
         },
         "previous_inputs": {
-            "rsi_14": 56.1598,
-            "macd_hist": 100.4683,
-            "bb_pct_b": 0.8739
+            "rsi_14": 63.7995,
+            "macd_hist": 78.3149,
+            "bb_pct_b": 0.8994
         },
         "previous2_inputs": {
-            "rsi_14": 59.5713,
-            "macd_hist": 105.8472,
-            "bb_pct_b": 1.0165
+            "rsi_14": 61.3122,
+            "macd_hist": 76.4158,
+            "bb_pct_b": 0.8683
         },
         "validation_filter": {
-            "sma_20": 5254.25,
-            "sma_50": 5677.1,
+            "sma_20": 5502.4833,
+            "sma_50": 5614.6933,
             "is_uptrend": false,
-            "local_min_n": 5425.0,
-            "near_local_min": true,
+            "local_min_n": 5393.3543,
+            "near_local_min": false,
             "signal_valid": false
         },
         "risk_management": {
-            "atr_14": 203.8335,
-            "initial_sl_estimate": 5346.17,
-            "initial_tp_estimate": 5957.67
+            "atr_14": 197.8298,
+            "initial_sl_estimate": 5752.17,
+            "initial_tp_estimate": 6345.66
         }
     },
     "BBRI": {
         "metadata": {
             "ticker": "BBRI.JK",
             "code": "BBRI",
-            "date": "2026-11-20",
-            "timestamp_update": "2026-11-21 11:48:32 WIB",
-            "status_data": "FINAL (EOD)",
+            "date": "2026-11-30",
+            "timestamp_update": "2026-11-30 15:05:45 WIB",
+            "status_data": "SEMENTARA (Intraday Delayed ~15m)",
             "source_csv_file": "C:\\Users\\Pongo\\OneDrive\\Dokumen\\TUGAS SEM 5\\Expert System\\Code\\storage_data\\2_inference_ready\\BBRI_clean_indicators.csv"
         },
         "price_volume": {
-            "open": 3060.0,
-            "high": 3090.0,
-            "low": 3020.0,
+            "open": 3110.0,
+            "high": 3130.0,
+            "low": 3070.0,
             "close": 3080.0,
-            "volume": 144971400
+            "volume": 194635900
         },
         "indicator_inputs": {
-            "rsi_14": 58.9948,
-            "macd_hist": 40.1674,
-            "bb_pct_b": 0.8092
+            "rsi_14": 57.2418,
+            "macd_hist": 14.6584,
+            "bb_pct_b": 0.6754
         },
         "previous_inputs": {
-            "rsi_14": 59.8369,
-            "macd_hist": 44.0936,
-            "bb_pct_b": 0.8565
+            "rsi_14": 59.378,
+            "macd_hist": 18.9481,
+            "bb_pct_b": 0.7259
         },
         "previous2_inputs": {
-            "rsi_14": 56.9863,
-            "macd_hist": 45.9,
-            "bb_pct_b": 0.8005
+            "rsi_14": 57.9198,
+            "macd_hist": 21.7866,
+            "bb_pct_b": 0.7184
         },
         "validation_filter": {
-            "sma_20": 2901.5,
-            "sma_50": 3015.6,
+            "sma_20": 2968.5,
+            "sma_50": 2985.8,
             "is_uptrend": false,
-            "local_min_n": 2980.0,
-            "near_local_min": false,
+            "local_min_n": 3000.0,
+            "near_local_min": true,
             "signal_valid": false
         },
         "risk_management": {
-            "atr_14": 107.7171,
-            "initial_sl_estimate": 2972.28,
-            "initial_tp_estimate": 3295.43
+            "atr_14": 93.2772,
+            "initial_sl_estimate": 2986.72,
+            "initial_tp_estimate": 3266.55
         }
     },
     "TLKM": {
         "metadata": {
             "ticker": "TLKM.JK",
             "code": "TLKM",
-            "date": "2026-11-20",
-            "timestamp_update": "2026-11-21 11:48:32 WIB",
-            "status_data": "FINAL (EOD)",
+            "date": "2026-11-30",
+            "timestamp_update": "2026-11-30 15:05:46 WIB",
+            "status_data": "SEMENTARA (Intraday Delayed ~15m)",
             "source_csv_file": "C:\\Users\\Pongo\\OneDrive\\Dokumen\\TUGAS SEM 5\\Expert System\\Code\\storage_data\\2_inference_ready\\TLKM_clean_indicators.csv"
         },
         "price_volume": {
-            "open": 2080.0,
-            "high": 2090.0,
-            "low": 2010.0,
-            "close": 2070.0,
-            "volume": 205864800
+            "open": 2050.0,
+            "high": 2110.0,
+            "low": 2050.0,
+            "close": 2090.0,
+            "volume": 97203000
         },
         "indicator_inputs": {
-            "rsi_14": 45.6452,
-            "macd_hist": 22.1975,
-            "bb_pct_b": 0.5179
+            "rsi_14": 49.6039,
+            "macd_hist": 4.7218,
+            "bb_pct_b": 0.5963
         },
         "previous_inputs": {
-            "rsi_14": 49.5373,
-            "macd_hist": 29.4924,
-            "bb_pct_b": 0.6119
+            "rsi_14": 44.9574,
+            "macd_hist": 1.6109,
+            "bb_pct_b": 0.4692
         },
         "previous2_inputs": {
-            "rsi_14": 52.0081,
-            "macd_hist": 34.231,
-            "bb_pct_b": 0.6665
+            "rsi_14": 41.9769,
+            "macd_hist": 2.0454,
+            "bb_pct_b": 0.3936
         },
         "validation_filter": {
-            "sma_20": 2062.75,
-            "sma_50": 2219.3,
+            "sma_20": 2057.25,
+            "sma_50": 2150.7,
             "is_uptrend": false,
-            "local_min_n": 2080.0,
-            "near_local_min": true,
+            "local_min_n": 1990.0,
+            "near_local_min": false,
             "signal_valid": false
         },
         "risk_management": {
-            "atr_14": 93.2164,
-            "initial_sl_estimate": 1976.78,
-            "initial_tp_estimate": 2256.43
+            "atr_14": 84.021,
+            "initial_sl_estimate": 2005.98,
+            "initial_tp_estimate": 2258.04
         }
     }
 }

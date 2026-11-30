@@ -2,44 +2,44 @@
     "metadata": {
         "ticker": "BBRI.JK",
         "code": "BBRI",
-        "date": "2026-11-20",
-        "timestamp_update": "2026-11-21 11:48:32 WIB",
-        "status_data": "FINAL (EOD)",
+        "date": "2026-11-30",
+        "timestamp_update": "2026-11-30 15:05:45 WIB",
+        "status_data": "SEMENTARA (Intraday Delayed ~15m)",
         "source_csv_file": "C:\\Users\\Pongo\\OneDrive\\Dokumen\\TUGAS SEM 5\\Expert System\\Code\\storage_data\\2_inference_ready\\BBRI_clean_indicators.csv"
     },
     "price_volume": {
-        "open": 3060.0,
-        "high": 3090.0,
-        "low": 3020.0,
+        "open": 3110.0,
+        "high": 3130.0,
+        "low": 3070.0,
         "close": 3080.0,
-        "volume": 144971400
+        "volume": 194635900
     },
     "indicator_inputs": {
-        "rsi_14": 58.9948,
-        "macd_hist": 40.1674,
-        "bb_pct_b": 0.8092
+        "rsi_14": 57.2418,
+        "macd_hist": 14.6584,
+        "bb_pct_b": 0.6754
     },
     "previous_inputs": {
-        "rsi_14": 59.8369,
-        "macd_hist": 44.0936,
-        "bb_pct_b": 0.8565
+        "rsi_14": 59.378,
+        "macd_hist": 18.9481,
+        "bb_pct_b": 0.7259
     },
     "previous2_inputs": {
-        "rsi_14": 56.9863,
-        "macd_hist": 45.9,
-        "bb_pct_b": 0.8005
+        "rsi_14": 57.9198,
+        "macd_hist": 21.7866,
+        "bb_pct_b": 0.7184
     },
     "validation_filter": {
-        "sma_20": 2901.5,
-        "sma_50": 3015.6,
+        "sma_20": 2968.5,
+        "sma_50": 2985.8,
         "is_uptrend": false,
-        "local_min_n": 2980.0,
-        "near_local_min": false,
+        "local_min_n": 3000.0,
+        "near_local_min": true,
         "signal_valid": false
     },
     "risk_management": {
-        "atr_14": 107.7171,
-        "initial_sl_estimate": 2972.28,
-        "initial_tp_estimate": 3295.43
+        "atr_14": 93.2772,
+        "initial_sl_estimate": 2986.72,
+        "initial_tp_estimate": 3266.55
     }
 }
