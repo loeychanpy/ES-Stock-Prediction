@@ -6,53 +6,99 @@
 <div class="container-fluid px-lg-4 py-3">
 
   <!-- ========================================== -->
-  <!-- TOP CONTROL & TICKER SELECTOR BAR -->
+  <!-- PARAMETER CONFIGURATION FORM (DASHBOARD)   -->
   <!-- ========================================== -->
   <div class="card-terminal p-3 mb-3">
-    <div class="row align-items-center gy-3">
-      <!-- Stock Selector Form -->
-      <div class="col-lg-5 col-md-6">
-        <form action="{{ url_for('dashboard') }}" method="GET" class="d-flex align-items-center gap-2">
-          <label class="text-muted small text-uppercase fw-semibold mb-0" style="min-width: 65px;">Saham:</label>
-          <select name="ticker" class="form-select form-select-terminal" onchange="this.form.submit()">
+    <div class="card-header-terminal px-0 pt-0 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-sliders text-info fs-5"></i>
+        <span class="fw-bold">Konfigurasi Parameter Analisis &amp; Pemicu Sinyal (Rule-Based)</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if df_info %}
+          <span id="tour-price" class="badge bg-dark border border-secondary font-mono-num text-white">
+            Terakhir: Rp {{ df_info.latest_close }}
+            <span class="{% if df_info.is_positive %}text-success{% else %}text-danger{% endif %} ms-1">
+              ({{ df_info.change_pct }})
+            </span>
+          </span>
+        {% endif %}
+        <button id="tour-add-stock" type="button" class="btn btn-outline-info btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalAddStock" title="Tarik Saham Baru dari BEI">
+          <i class="bi bi-plus-circle me-1"></i> Saham Baru
+        </button>
+        <button id="btnStartTour" type="button" class="btn btn-outline-warning btn-sm text-nowrap" title="Panduan penggunaan / Guided tour">
+          <i class="bi bi-play-circle me-1"></i> Panduan
+        </button>
+      </div>
+    </div>
+
+    <form action="{{ url_for('dashboard') }}" method="GET">
+      <div id="tour-params" class="row g-3 align-items-end">
+        <!-- Stock -->
+        <div class="col-lg-3 col-md-4">
+          <label class="form-label text-muted small text-uppercase fw-semibold">Pilih Saham:</label>
+          <select id="tour-ticker" name="ticker" class="form-select form-select-terminal">
             {% for s in stocks %}
               <option value="{{ s }}" {% if s == selected_ticker %}selected{% endif %}>{{ s }} (IDX)</option>
             {% endfor %}
           </select>
-          <input type="hidden" name="period" value="{{ selected_period }}">
-          <button type="button" class="btn btn-outline-info btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalAddStock" title="Tarik Saham Baru dari BEI">
-            <i class="bi bi-plus-circle me-1"></i> Saham Baru
-          </button>
-        </form>
-      </div>
+        </div>
 
-      <!-- Timeframe Period Selector Pills -->
-      <div class="col-lg-4 col-md-6 text-md-center">
-        <div class="btn-group btn-group-sm" role="group">
-          {% for p in ['3M', '6M', '1Y', '3Y', 'ALL'] %}
-            <a href="{{ url_for('dashboard', ticker=selected_ticker, period=p) }}" 
-               class="btn {% if selected_period == p %}btn-info text-dark fw-bold{% else %}btn-outline-secondary text-light{% endif %}">
-              {{ p }}
-            </a>
-          {% endfor %}
+        <!-- N-Days Low -->
+        <div class="col-lg-2 col-md-4 col-6">
+          <label class="form-label text-muted small text-uppercase fw-semibold" title="Rentang hari minimum lokal sebelumnya">
+            N-Hari Min Low:
+          </label>
+          <div class="input-group input-group-sm">
+            <input type="number" name="n_days" class="form-control form-control-terminal font-mono-num" value="{{ params.n_days }}" min="2" max="60" required>
+            <span class="input-group-text bg-dark border-secondary text-muted">hari</span>
+          </div>
+        </div>
+
+        <!-- Near Local Min % -->
+        <div class="col-lg-2 col-md-4 col-6">
+          <label class="form-label text-muted small text-uppercase fw-semibold" title="Toleransi kedekatan harga dengan titik terendah">
+            Toleransi Min:
+          </label>
+          <div class="input-group input-group-sm">
+            <input type="number" step="0.5" name="near_pct" class="form-control form-control-terminal font-mono-num" value="{{ params.near_pct }}" min="0.5" max="10.0" required>
+            <span class="input-group-text bg-dark border-secondary text-muted">%</span>
+          </div>
+        </div>
+
+        <!-- ATR TP Mult -->
+        <div class="col-lg-2 col-md-4 col-6">
+          <label class="form-label text-muted small text-uppercase fw-semibold" title="Pengali ATR untuk Take Profit">
+            Take Profit (TP):
+          </label>
+          <div class="input-group input-group-sm">
+            <input type="number" step="0.5" name="tp_mult" class="form-control form-control-terminal font-mono-num" value="{{ params.tp_mult }}" min="1.0" max="6.0" required>
+            <span class="input-group-text bg-dark border-secondary text-muted">&times; ATR</span>
+          </div>
+        </div>
+
+        <!-- ATR SL Mult -->
+        <div class="col-lg-2 col-md-4 col-6">
+          <label class="form-label text-muted small text-uppercase fw-semibold" title="Pengali ATR untuk Stop Loss">
+            Stop Loss (SL):
+          </label>
+          <div class="input-group input-group-sm">
+            <input type="number" step="0.25" name="sl_mult" class="form-control form-control-terminal font-mono-num" value="{{ params.sl_mult }}" min="0.5" max="4.0" required>
+            <span class="input-group-text bg-dark border-secondary text-muted">&times; ATR</span>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="col-lg-1 col-md-4 col-12 text-end">
+          <button type="submit" class="btn btn-terminal w-100 btn-sm">
+            <i class="bi bi-play-fill me-1"></i> Jalankan
+          </button>
         </div>
       </div>
+      <input type="hidden" name="period" value="{{ selected_period }}">
+    </form>
 
-      <!-- Quick Price Info -->
-      <div class="col-lg-3 col-12 text-lg-end text-start">
-        {% if df_info %}
-          <div class="d-inline-block text-lg-end">
-            <div class="d-flex align-items-baseline justify-content-lg-end gap-2">
-              <span class="fs-4 fw-bold font-mono-num text-white">Rp {{ df_info.latest_close }}</span>
-              <span class="badge {% if df_info.is_positive %}bg-success text-white{% else %}bg-danger text-white{% endif %} font-mono-num">
-                {{ df_info.change }} ({{ df_info.change_pct }})
-              </span>
-            </div>
-            <div class="text-muted small">Update: {{ df_info.latest_date }} &bull; {{ df_info.total_bars }} bars</div>
-          </div>
-        {% endif %}
-      </div>
-    </div>
+    {% include "_param_help.html" %}
   </div>
 
   <!-- ========================================== -->
@@ -65,11 +111,13 @@
         <div>
           <div class="d-flex justify-content-between align-items-center mb-3">
             <span class="text-uppercase text-muted small fw-bold tracking-wide">Rekomendasi Sistem Pakar</span>
-            <span class="badge bg-dark border border-secondary text-info small">Forward Chaining</span>
+            <span class="badge bg-dark border border-secondary text-info small">Rule-Based &bull; Forward Chaining</span>
           </div>
 
           <!-- Status Badge -->
-          <div class="text-center py-2 mb-3">
+          <div id="tour-decision" class="text-center py-2 mb-3"
+               data-decision="{{ inference.decision if inference and inference.decision else 'TAHAN' }}"
+               data-ticker="{{ selected_ticker }}">
             {% if inference and inference.decision == 'BELI' %}
               <div class="badge-signal-buy">
                 <i class="bi bi-check-circle-fill fs-4"></i>
@@ -83,41 +131,41 @@
             {% endif %}
           </div>
 
-          <!-- Signal Strength Score Meter -->
-          <div class="mb-3">
+          <!-- Status Evaluasi Aturan Beli -->
+          <div id="tour-rules" class="mb-3">
             <div class="d-flex justify-content-between small mb-1">
-              <span class="text-muted">Kekuatan Sinyal Defuzzifikasi Centroid:</span>
-              <span class="fw-bold font-mono-num {% if inference and inference.signal_strength >= 70 %}text-success{% else %}text-warning{% endif %}">
-                {{ inference.signal_strength if inference else 0 }}/100
-              </span>
+              <span class="text-muted">Aturan Beli Terpicu (R1&ndash;R5):</span>
+              {% if inference and inference.buy_rules_fired %}
+                <span class="fw-bold font-mono-num text-success">{{ inference.buy_rules_fired | join(', ') }}</span>
+              {% else %}
+                <span class="fw-bold font-mono-num text-warning">TIDAK ADA</span>
+              {% endif %}
             </div>
-            <div class="progress progress-dark">
-              <div class="progress-bar {% if inference and inference.signal_strength >= 70 %}bg-success{% else %}bg-warning{% endif %}" 
-                   role="progressbar" 
-                   style="width: {{ inference.signal_strength if inference else 0 }}%;"></div>
-            </div>
-            <div class="d-flex justify-content-between text-muted" style="font-size: 0.65rem;">
-              <span>0 (Lemah)</span>
-              <span>Ambang Beli: &ge;70</span>
-              <span>100 (Kuat)</span>
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">Aturan Tahan Terpicu (R6&ndash;R10):</span>
+              {% if inference and inference.hold_rules_fired %}
+                <span class="fw-bold font-mono-num text-danger">{{ inference.hold_rules_fired | join(', ') }}</span>
+              {% else %}
+                <span class="fw-bold font-mono-num text-muted">TIDAK ADA</span>
+              {% endif %}
             </div>
           </div>
 
           <!-- Filter Validasi Tahap 3 -->
-          <div class="p-2 rounded bg-dark border border-secondary mb-3 small">
+          <div id="tour-filter" class="p-2 rounded bg-dark border border-secondary mb-3 small">
             <div class="fw-semibold text-muted mb-1 text-uppercase" style="font-size: 0.7rem;">Filter Validasi Sinyal (Tahap 3):</div>
             <div class="row g-2">
               <div class="col-6">
                 <span class="text-muted">Tren Naik (SMA20>50):</span>
-                {% if facts and facts.validation_filter.is_uptrend %}
+                {% if facts and facts.validation_filter.trend_valid %}
                   <span class="badge bg-success-subtle text-success ms-1"><i class="bi bi-check-lg"></i> Valid</span>
                 {% else %}
                   <span class="badge bg-danger-subtle text-danger ms-1"><i class="bi bi-x-lg"></i> Gagal</span>
                 {% endif %}
               </div>
               <div class="col-6">
-                <span class="text-muted">Min Lokal (&le;3%):</span>
-                {% if facts and facts.validation_filter.near_local_min %}
+                <span class="text-muted">Min Lokal (&plusmn;{{ params.near_pct }}%):</span>
+                {% if facts and facts.validation_filter.local_min_valid %}
                   <span class="badge bg-success-subtle text-success ms-1"><i class="bi bi-check-lg"></i> Valid</span>
                 {% else %}
                   <span class="badge bg-danger-subtle text-danger ms-1"><i class="bi bi-x-lg"></i> Gagal</span>
@@ -128,7 +176,7 @@
         </div>
 
         <!-- Target Harga Entry / TP / SL -->
-        <div class="border-top border-secondary pt-3">
+        <div id="tour-targets" class="border-top border-secondary pt-3">
           <div class="row text-center g-2">
             <div class="col-4">
               <div class="metric-box py-2">
@@ -140,7 +188,7 @@
             </div>
             <div class="col-4">
               <div class="metric-box py-2" style="border-color: rgba(34, 197, 94, 0.4);">
-                <div class="metric-title text-success" style="font-size: 0.65rem;">Target TP (+3 ATR)</div>
+                <div class="metric-title text-success" style="font-size: 0.65rem;">Target TP (+{{ params.tp_mult }}&times;ATR)</div>
                 <div class="font-mono-num fw-bold fs-6 text-success">
                   {{ inference.tp if inference and inference.tp else '-' }}
                 </div>
@@ -148,7 +196,7 @@
             </div>
             <div class="col-4">
               <div class="metric-box py-2" style="border-color: rgba(239, 68, 68, 0.4);">
-                <div class="metric-title text-danger" style="font-size: 0.65rem;">Stop Loss (-1.5 ATR)</div>
+                <div class="metric-title text-danger" style="font-size: 0.65rem;">Stop Loss (-{{ params.sl_mult }}&times;ATR)</div>
                 <div class="font-mono-num fw-bold fs-6 text-danger">
                   {{ inference.sl if inference and inference.sl else '-' }}
                 </div>
@@ -159,81 +207,132 @@
       </div>
     </div>
 
-    <!-- Kolom 2: Fakta Indikator & Nilai Fuzzy -->
+    <!-- Kolom 2: Fakta Indikator & Status Pemicu Rule-Based -->
     <div class="col-xl-8 col-lg-7">
       <div class="card-terminal h-100 p-3">
         <div class="card-header-terminal mb-3 px-0 pt-0">
-          <span><i class="bi bi-cpu me-2 text-info"></i>Fakta Nilai Indikator & Derajat Fuzzifikasi</span>
-          <span class="badge bg-dark border border-secondary text-muted">Input Fuzzy</span>
+          <span><i class="bi bi-cpu me-2 text-info"></i>Fakta Nilai Indikator &amp; Status Pemicu (Rule-Based)</span>
+          <span class="badge bg-dark border border-secondary text-muted">3 Indikator (RSI, MACD, %B) &amp; Risiko ATR</span>
         </div>
 
-        <div class="row g-3 mb-3">
+        {% set ev = inference.events if inference else None %}
+        <div id="tour-facts" class="row g-3 mb-3">
           <!-- RSI 14 -->
-          <div class="col-md-3 col-6">
+          <div class="col-md-4 col-12">
             <div class="metric-box">
               <div class="metric-title">RSI (14)</div>
               <div class="metric-value font-mono-num text-warning">
-                {{ facts.fuzzy_inputs.rsi_14 if facts else '-' }}
+                {{ ev.rsi.value if ev else '-' }}
               </div>
-              <div class="small text-muted mt-1" style="font-size: 0.72rem;">
-                {% if inference and inference.fuzzified_inputs.rsi %}
-                  R: {{ inference.fuzzified_inputs.rsi.rendah }} &bull; S: {{ inference.fuzzified_inputs.rsi.sedang }} &bull; T: {{ inference.fuzzified_inputs.rsi.tinggi }}
+              <div class="small text-muted font-mono-num" style="font-size: 0.68rem;">
+                Kemarin: {{ ev.rsi.prev if ev and ev.rsi.prev is not none else '-' }}
+              </div>
+              <div class="small mt-1" style="font-size: 0.72rem;">
+                {% if ev and ev.rsi.touch_30_from_above %}
+                  <span class="text-success fw-semibold">{{ ev.rsi.status }}</span>
+                {% elif ev and ev.rsi.touch_70_from_below %}
+                  <span class="text-danger fw-semibold">{{ ev.rsi.status }}</span>
+                {% elif ev %}
+                  <span class="text-info fw-semibold">{{ ev.rsi.status }}</span>
                 {% endif %}
               </div>
             </div>
           </div>
 
           <!-- MACD Hist -->
-          <div class="col-md-3 col-6">
+          <div class="col-md-4 col-12">
             <div class="metric-box">
               <div class="metric-title">MACD Histogram</div>
-              <div class="metric-value font-mono-num {% if facts and facts.fuzzy_inputs.macd_hist >= 0 %}text-success{% else %}text-danger{% endif %}">
-                {{ facts.fuzzy_inputs.macd_hist if facts else '-' }}
+              <div class="metric-value font-mono-num {% if ev and ev.macd.value > 0 %}text-success{% else %}text-danger{% endif %}">
+                {{ ev.macd.value if ev else '-' }}
               </div>
-              <div class="small text-muted mt-1" style="font-size: 0.72rem;">
-                {% if inference and inference.fuzzified_inputs.macd %}
-                  Neg: {{ inference.fuzzified_inputs.macd.negatif }} &bull; Pos: {{ inference.fuzzified_inputs.macd.positif }}
+              <div class="small text-muted font-mono-num" style="font-size: 0.68rem;">
+                Kemarin: {{ ev.macd.prev if ev and ev.macd.prev is not none else '-' }}
+              </div>
+              <div class="small mt-1" style="font-size: 0.72rem;">
+                {% if ev and ev.macd.cross_up_zero %}
+                  <span class="text-success fw-semibold">{{ ev.macd.status }}</span>
+                {% elif ev and ev.macd.cross_down_zero %}
+                  <span class="text-danger fw-semibold">{{ ev.macd.status }}</span>
+                {% elif ev %}
+                  <span class="text-muted fw-semibold">{{ ev.macd.status }}</span>
                 {% endif %}
               </div>
             </div>
           </div>
 
-          <!-- Bollinger %B -->
-          <div class="col-md-3 col-6">
+          <!-- Indikator %B -->
+          <div class="col-md-4 col-12">
             <div class="metric-box">
-              <div class="metric-title">Bollinger %B</div>
+              <div class="metric-title">Indikator %B</div>
               <div class="metric-value font-mono-num text-info">
-                {{ facts.fuzzy_inputs.bb_pct_b if facts else '-' }}
+                {{ ev.bb.value if ev else '-' }}
               </div>
-              <div class="small text-muted mt-1" style="font-size: 0.72rem;">
-                {% if inference and inference.fuzzified_inputs.bb %}
-                  R: {{ inference.fuzzified_inputs.bb.rendah }} &bull; S: {{ inference.fuzzified_inputs.bb.sedang }} &bull; T: {{ inference.fuzzified_inputs.bb.tinggi }}
-                {% endif %}
+              <div class="small text-muted font-mono-num" style="font-size: 0.68rem;">
+                Kemarin: {{ ev.bb.prev if ev and ev.bb.prev is not none else '-' }}
               </div>
-            </div>
-          </div>
-
-          <!-- Volume Ratio -->
-          <div class="col-md-3 col-6">
-            <div class="metric-box">
-              <div class="metric-title">Volume Ratio</div>
-              <div class="metric-value font-mono-num text-light">
-                {{ facts.fuzzy_inputs.volume_ratio if facts else '-' }}x
-              </div>
-              <div class="small text-muted mt-1" style="font-size: 0.72rem;">
-                {% if inference and inference.fuzzified_inputs.volume %}
-                  R: {{ inference.fuzzified_inputs.volume.rendah }} &bull; N: {{ inference.fuzzified_inputs.volume.normal }} &bull; T: {{ inference.fuzzified_inputs.volume.tinggi }}
+              <div class="small mt-1" style="font-size: 0.72rem;">
+                {% if ev and (ev.bb.touch_0_from_above or ev.bb.cross_up_05 or ev.bb.bounce_up_05) %}
+                  <span class="text-success fw-semibold">{{ ev.bb.status }}</span>
+                {% elif ev and (ev.bb.touch_1_from_below or ev.bb.cross_down_05 or ev.bb.reject_down_05) %}
+                  <span class="text-danger fw-semibold">{{ ev.bb.status }}</span>
+                {% elif ev %}
+                  <span class="text-muted fw-semibold">{{ ev.bb.status }}</span>
                 {% endif %}
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Baris 2: ATR 14, SMA 20/50 & Minimum Lokal NPMM -->
+        <div id="tour-risk" class="row g-3 mb-3">
+          <!-- ATR 14 -->
+          <div class="col-md-4 col-6">
+            <div class="metric-box py-2">
+              <div class="metric-title">ATR (14) &mdash; Volatilitas</div>
+              <div class="font-mono-num fw-bold fs-5" style="color: #f43f5e;">
+                Rp {{ "{:,.2f}".format(facts.risk_management.atr_14) if facts and facts.risk_management else '-' }}
+              </div>
+              <div class="small text-muted mt-1" style="font-size: 0.70rem;">
+                TP (+{{ params.tp_mult }}&times;ATR): Rp {{ "{:,.0f}".format(facts.risk_management.initial_tp_estimate).replace(',', '.') if facts and facts.risk_management else '-' }} &bull; SL (-{{ params.sl_mult }}&times;ATR): Rp {{ "{:,.0f}".format(facts.risk_management.initial_sl_estimate).replace(',', '.') if facts and facts.risk_management else '-' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- SMA 20 & SMA 50 -->
+          <div class="col-md-4 col-6">
+            <div class="metric-box py-2">
+              <div class="metric-title">Moving Average (Tren)</div>
+              <div class="font-mono-num fw-bold fs-6 text-light">
+                SMA20: {{ "{:,.0f}".format(facts.validation_filter.sma_20).replace(',', '.') if facts and facts.validation_filter else '-' }}
+              </div>
+              <div class="small text-muted font-mono-num mt-1" style="font-size: 0.72rem;">
+                SMA50: {{ "{:,.0f}".format(facts.validation_filter.sma_50).replace(',', '.') if facts and facts.validation_filter else '-' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Local Min N (NPMM) -->
+          <div class="col-md-4 col-12">
+            <div class="metric-box py-2">
+              <div class="metric-title">Minimum Lokal (NPMM {{ params.n_days }} Hari)</div>
+              <div class="font-mono-num fw-bold fs-6 text-info">
+                Rp {{ "{:,.0f}".format(facts.validation_filter.local_min_n).replace(',', '.') if facts and facts.validation_filter else '-' }}
+              </div>
+              <div class="small text-muted mt-1" style="font-size: 0.70rem;">
+                Band &plusmn;{{ params.near_pct }}%: Rp {{ "{:,.0f}".format(facts.validation_filter.local_min_n * (1 - params.near_pct / 100.0)).replace(',', '.') if facts and facts.validation_filter else '-' }}
+                &ndash;
+                Rp {{ "{:,.0f}".format(facts.validation_filter.local_min_n * (1 + params.near_pct / 100.0)).replace(',', '.') if facts and facts.validation_filter else '-' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Explanation Narration -->
-        <div class="p-3 rounded bg-dark border border-secondary">
+        <div id="tour-explanation" class="p-3 rounded bg-dark border border-secondary">
           <div class="d-flex align-items-center mb-1">
             <i class="bi bi-chat-left-text-fill text-info me-2"></i>
-            <span class="fw-semibold text-light small text-uppercase">Narasi Penjelasan Sistem:</span>
+            <span class="fw-semibold text-light small text-uppercase">Penjelasan Penalaran Aturan (Rule-Based):</span>
           </div>
           <p class="mb-0 text-muted small lh-base">
             {{ inference.explanation if inference else 'Tidak ada data inferensi.' }}
@@ -246,11 +345,11 @@
   <!-- ========================================== -->
   <!-- INTERACTIVE PLOTLY CHART -->
   <!-- ========================================== -->
-  <div class="card-terminal p-0 mb-3">
+  <div id="tour-chart" class="card-terminal p-0 mb-3">
     <div class="card-header-terminal px-3 py-2">
       <div class="d-flex align-items-center gap-2">
         <i class="bi bi-bar-chart-line-fill text-info"></i>
-        <span>Grafik Interaktif Candlestick & Indikator Teknikal (Plotly)</span>
+        <span>Grafik Interaktif Candlestick &amp; Indikator Teknikal (Plotly)</span>
       </div>
       <div class="text-muted small">
         <span class="badge bg-dark border border-secondary text-light">Rentang: {{ selected_period }}</span>
@@ -262,48 +361,122 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- RULE EXPLANATION PANEL (R1 - R4) -->
+  <!-- TRACK RECORD SINYAL TERPICU (TRIGGER HISTORY) -->
   <!-- ========================================== -->
-  <div class="card-terminal p-3">
+  <div id="tour-history" class="card-terminal p-3 mb-3">
+    <div class="card-header-terminal px-0 pt-0 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-clock-history text-info fs-5"></i>
+        <span class="fw-bold">Track Record Sinyal Terpicu (Trigger History) &mdash; {{ selected_ticker }}</span>
+        <span class="badge bg-success text-white ms-2">
+          {{ history_signals | length }} Sinyal Beli Terpicu
+        </span>
+      </div>
+      <span class="badge bg-dark border border-secondary text-muted">
+        Filter NPMM: {{ params.n_days }} Hari &bull; Toleransi: {{ params.near_pct }}% &bull; TP: {{ params.tp_mult }}&times;ATR &bull; SL: {{ params.sl_mult }}&times;ATR
+      </span>
+    </div>
+
+    {% if history_signals %}
+      <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+        <table class="table table-dark table-hover table-sm align-middle mb-0 font-mono-num" style="font-size: 0.8rem;">
+          <thead class="table-dark sticky-top text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em; background-color: #111827;">
+            <tr>
+              <th scope="col" class="text-center" style="width: 45px;">#</th>
+              <th scope="col">Tanggal</th>
+              <th scope="col" class="text-end">Harga Close</th>
+              <th scope="col">Aturan Terpicu</th>
+              <th scope="col" class="text-end">RSI (14)</th>
+              <th scope="col" class="text-end">MACD Hist</th>
+              <th scope="col" class="text-end">%B</th>
+              <th scope="col" class="text-end">ATR (14)</th>
+              <th scope="col" class="text-end text-success">Target TP (+{{ params.tp_mult }}&times;)</th>
+              <th scope="col" class="text-end text-danger">Target SL (-{{ params.sl_mult }}&times;)</th>
+              <th scope="col" class="text-center">Jarak thd Low {{ params.n_days }}H</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in history_signals %}
+              <tr>
+                <td class="text-center text-muted">{{ s.idx }}</td>
+                <td class="text-white fw-bold">{{ s.date_str }}</td>
+                <td class="text-end text-white">Rp {{ "{:,.0f}".format(s.close).replace(',', '.') }}</td>
+                <td>
+                  {% for r in s.rules_list %}
+                    <span class="badge bg-primary text-white me-1">{{ r }}</span>
+                  {% endfor %}
+                </td>
+                <td class="text-end text-warning">{{ s.rsi }}</td>
+                <td class="text-end {% if s.macd_h >= 0 %}text-success{% else %}text-danger{% endif %}">{{ s.macd_h }}</td>
+                <td class="text-end text-info">{{ s.pctb }}</td>
+                <td class="text-end text-muted">Rp {{ "{:,.0f}".format(s.atr).replace(',', '.') }}</td>
+                <td class="text-end text-success fw-bold">Rp {{ "{:,.0f}".format(s.tp).replace(',', '.') }}</td>
+                <td class="text-end text-danger fw-bold">Rp {{ "{:,.0f}".format(s.sl).replace(',', '.') }}</td>
+                <td class="text-center">
+                  {% set dist = s.dist_pct %}
+                  <span class="badge bg-dark border border-secondary {% if dist >= 0 %}text-info{% else %}text-warning{% endif %}"
+                        title="Close vs Low {{ params.n_days }} hari sebelumnya = Rp {{ '{:,.0f}'.format(s.prior_low).replace(',', '.') }}">
+                    {% if dist >= 0 %}+{% endif %}{{ dist }}%
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-dark border border-secondary text-center py-3 mb-0 text-muted">
+        <i class="bi bi-info-circle me-1 text-info"></i> Tidak ada sinyal BELI yang terpicu dalam riwayat data dengan kombinasi parameter saat ini (N-Hari: {{ params.n_days }}, Toleransi: {{ params.near_pct }}%).
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ========================================== -->
+  <!-- RULE EXPLANATION PANEL (R1 - R10) -->
+  <!-- ========================================== -->
+  <div id="tour-kb" class="card-terminal p-3">
     <div class="card-header-terminal px-0 pt-0 mb-3">
       <div class="d-flex align-items-center gap-2">
         <i class="bi bi-shield-check text-success"></i>
-        <span>Panel Evaluasi Basis Aturan (Knowledge Base R1 &ndash; R4)</span>
+        <span>Panel Evaluasi Basis Aturan IF&ndash;THEN (Knowledge Base R1 &ndash; R10)</span>
       </div>
-      <span class="text-muted small">Metode Inferensi: Mamdani (MIN-MAX-Centroid)</span>
+      <span class="text-muted small">Metode Inferensi: Pure Rule-Based (Forward Chaining) &bull; Pemicu = garis indikator disentuh/dilewati</span>
     </div>
+
+    {% if inference and not inference.signal_valid %}
+      <div class="alert alert-warning py-2 small mb-3">
+        Filter validasi Tahap 3 belum terpenuhi, sehingga keputusan akhir dipaksa TAHAN walaupun ada aturan yang terpicu.
+      </div>
+    {% endif %}
 
     <div class="row g-3">
       {% if inference and inference.all_rules %}
         {% for r in inference.all_rules %}
           <div class="col-md-6">
-            <div class="rule-item {% if r.consequent == 'kuat' and r.firing_strength > 0.1 %}active-strong{% elif r.consequent == 'sedang' and r.firing_strength > 0.1 %}active-medium{% elif r.consequent == 'lemah' and r.firing_strength > 0.1 %}active-weak{% endif %}">
+            <div class="rule-item {% if r.consequent == 'BELI' and r.fired %}active-strong{% elif r.consequent == 'TAHAN' and r.fired %}active-weak{% endif %}">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-bold font-mono-num text-info">{{ r.id }}</span>
-                <span class="badge {% if r.consequent == 'kuat' %}bg-success{% elif r.consequent == 'sedang' %}bg-info text-dark{% else %}bg-secondary{% endif %} text-uppercase" style="font-size: 0.65rem;">
-                  Konsekuen: {{ r.consequent }}
-                </span>
+                <span class="fw-bold font-mono-num text-info">{{ r.id }} <span class="text-muted small">({{ r.indicator }})</span></span>
+                <div>
+                  {% if r.fired %}
+                    <span class="badge bg-success text-white me-1" style="font-size: 0.65rem;">TERPICU (TRUE)</span>
+                  {% else %}
+                    <span class="badge bg-secondary bg-opacity-25 text-muted me-1" style="font-size: 0.65rem;">TIDAK TERPICU (FALSE)</span>
+                  {% endif %}
+                  <span class="badge {% if r.consequent == 'BELI' %}bg-success{% else %}bg-danger{% endif %} text-uppercase" style="font-size: 0.65rem;">
+                    Aksi: {{ r.consequent }}
+                  </span>
+                </div>
               </div>
-              <div class="small text-light font-mono-num mb-2" style="font-size: 0.8rem;">
+              <div class="small text-light font-mono-num mb-1" style="font-size: 0.8rem;">
                 {{ r.description }}
               </div>
-              <div class="d-flex justify-content-between align-items-center small text-muted">
-                <span>Firing Strength (&alpha;):</span>
-                <span class="font-mono-num fw-bold {% if r.firing_strength >= 0.5 %}text-success{% elif r.firing_strength > 0 %}text-info{% else %}text-secondary{% endif %}">
-                  {{ r.firing_strength }}
-                </span>
-              </div>
-              <div class="progress progress-dark mt-1" style="height: 5px;">
-                <div class="progress-bar {% if r.consequent == 'kuat' %}bg-success{% elif r.consequent == 'sedang' %}bg-info{% else %}bg-danger{% endif %}" 
-                     role="progressbar" 
-                     style="width: {{ r.firing_strength * 100 }}%;"></div>
-              </div>
+              <div class="small text-muted" style="font-size: 0.72rem;">{{ r.makna }}</div>
             </div>
           </div>
         {% endfor %}
       {% else %}
         <div class="col-12 text-center text-muted py-3">
-          Aturan fuzzy tidak dievaluasi karena sinyal pada tahap 3 belum memenuhi syarat (tidak dalam uptrend atau tidak dekat minimum lokal).
+          Tidak ada data inferensi.
         </div>
       {% endif %}
     </div>
@@ -345,7 +518,7 @@
           <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
           <button type="submit" id="btnSubmitFetch" class="btn btn-terminal btn-sm">
             <span id="fetchSpinner" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
-            Tarik & Proses Data
+            Tarik &amp; Proses Data
           </button>
         </div>
       </form>
@@ -354,7 +527,13 @@
 </div>
 {% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
+{% endblock %}
+
 {% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+<script src="{{ url_for('static', filename='js/tour.js') }}"></script>
 <script>
   document.getElementById('formFetchStock').addEventListener('submit', async function(e) {
     e.preventDefault();

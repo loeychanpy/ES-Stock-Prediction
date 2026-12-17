@@ -1,0 +1,163 @@
+<!-- ========================================== -->
+<!-- PANDUAN PARAMETER (collapsible, default tertutup) -->
+<!-- ========================================== -->
+{% set near_txt = ('%.1f'|format(params.near_pct))|replace('.', ',') %}
+{% set tp_txt = ('%.1f'|format(params.tp_mult))|replace('.', ',') %}
+{% set sl_txt = ('%.1f'|format(params.sl_mult))|replace('.', ',') %}
+{% set n_ok = 4 <= params.n_days <= 7 %}
+{% set tol_ok = 2 <= params.near_pct <= 3 %}
+{% set tp_ok = 1.5 <= params.tp_mult <= 2.5 %}
+{% set sl_ok = 0.9 <= params.sl_mult <= 1.5 %}
+<div class="param-help">
+  <button class="param-help-toggle" type="button"
+          data-bs-toggle="collapse" data-bs-target="#paramHelpBody"
+          aria-expanded="false" aria-controls="paramHelpBody">
+    <i class="bi bi-info-circle"></i>
+    <span>Panduan parameter &amp; indikator</span>
+    <i class="bi bi-chevron-down param-help-caret"></i>
+  </button>
+
+  <div class="collapse" id="paramHelpBody">
+    <div class="param-help-body">
+
+      <p class="mb-1">
+        Empat pengaturan ini menentukan seberapa sering sinyal muncul dan seberapa
+        besar target untung atau rugi.
+      </p>
+      <p class="mb-3 param-help-muted">
+        Nilai default sudah seimbang. Ubah hanya jika ingin lebih selektif atau lebih agresif.
+      </p>
+
+      <div class="row g-2 g-lg-3">
+        <!-- NPMM -->
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-bar-chart-steps"></i> NPMM &mdash; N Hari</span>
+              <span class="param-chip {{ 'is-good' if n_ok else 'is-warn' }}">{{ params.n_days }} hari</span>
+            </div>
+            <p class="param-card-desc">Rentang hari untuk mencari harga terendah sebagai acuan.</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu pendek</span><span>seimbang</span><span>terlalu panjang</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>2&ndash;3 hari</strong> &mdash; sinyal lebih sering, tapi mudah ikut noise.</li>
+              <li><strong>4&ndash;7 hari</strong> &mdash; seimbang, mendekati satu minggu bursa.</li>
+              <li><strong>&gt;15 hari</strong> &mdash; acuan jadi low lama, sinyal makin langka.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Toleransi -->
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-arrows-expand"></i> Toleransi</span>
+              <span class="param-chip {{ 'is-good' if tol_ok else 'is-warn' }}">{{ near_txt }}%</span>
+            </div>
+            <p class="param-card-desc">Seberapa jauh harga boleh bergerak dari low dan masih dianggap dekat.</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu ketat</span><span>pas</span><span>terlalu longgar</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>&lt;1%</strong> &mdash; harga hampir tidak pernah dianggap dekat.</li>
+              <li><strong>2&ndash;3%</strong> &mdash; seimbang, masih memberi ruang untuk wick.</li>
+              <li><strong>&gt;5%</strong> &mdash; terlalu longgar, filter hampir tidak bekerja.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TP -->
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-graph-up-arrow"></i> Take Profit</span>
+              <span class="param-chip {{ 'is-good' if tp_ok else 'is-warn' }}">{{ tp_txt }}&times; ATR</span>
+            </div>
+            <p class="param-card-desc">Target untung, dihitung dari ayunan harga harian (ATR).</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu cepat</span><span>pas</span><span>terlalu jauh</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>1&times;</strong> &mdash; cepat tercapai, tapi untung per transaksi kecil.</li>
+              <li><strong>2&times;</strong> &mdash; seimbang, target dua kali risiko.</li>
+              <li><strong>&ge;3&times;</strong> &mdash; jarang tercapai, win rate ikut turun.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SL -->
+        <div class="col-md-6">
+          <div class="param-card">
+            <div class="param-card-top">
+              <span class="param-card-title"><i class="bi bi-shield-exclamation"></i> Stop Loss</span>
+              <span class="param-chip {{ 'is-good' if sl_ok else 'is-warn' }}">{{ sl_txt }}&times; ATR</span>
+            </div>
+            <p class="param-card-desc">Batas rugi per transaksi, juga dihitung dari ATR.</p>
+            <div class="param-scale">
+              <span class="is-low"></span><span class="is-good"></span><span class="is-high"></span>
+            </div>
+            <div class="param-scale-labels">
+              <span>terlalu rapat</span><span>pas</span><span>terlalu lebar</span>
+            </div>
+            <ul class="param-card-list">
+              <li><strong>0,5&times;</strong> &mdash; sering kena noise sebelum harga bergerak.</li>
+              <li><strong>1&times;</strong> &mdash; seimbang, memberi ruang gerak wajar.</li>
+              <li><strong>&ge;2&times;</strong> &mdash; rugi per transaksi terlalu besar.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="param-tip">
+        <i class="bi bi-stars"></i>
+        <span><strong>Rekomendasi:</strong> N 4&ndash;7 &middot; Toleransi 2&ndash;3% &middot; TP 2&times; ATR &middot; SL 1&times; ATR</span>
+      </div>
+
+      <p class="param-help-foot mb-0">
+        Indikator dikunci: SMA 20/50 &middot; RSI 14 &middot; MACD 12/26/9 &middot;
+        %B 20/2 &middot; ATR 14. Pengujian memakai 3 saham dan data &plusmn;3 tahun;
+        hasil saham lain bisa berbeda, jadi cek dulu di halaman Backtest.
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "esidx_param_help_open";
+  var body = document.getElementById("paramHelpBody");
+  if (!body) return;
+  var toggle = document.querySelector('[data-bs-target="#paramHelpBody"]');
+
+  // Buka kembali jika sebelumnya dibuka (halaman sering reload otomatis).
+  try {
+    if (window.localStorage.getItem(KEY) === "1") {
+      body.classList.add("show");
+      if (toggle) toggle.setAttribute("aria-expanded", "true");
+    }
+  } catch (e) {}
+
+  document.addEventListener("show.bs.collapse", function (ev) {
+    if (ev.target === body) {
+      try { window.localStorage.setItem(KEY, "1"); } catch (e) {}
+    }
+  });
+  document.addEventListener("hide.bs.collapse", function (ev) {
+    if (ev.target === body) {
+      try { window.localStorage.setItem(KEY, "0"); } catch (e) {}
+    }
+  });
+})();
+</script>

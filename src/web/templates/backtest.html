@@ -12,12 +12,12 @@
     <div class="card-header-terminal px-0 pt-0 mb-3">
       <div class="d-flex align-items-center gap-2">
         <i class="bi bi-sliders text-info fs-5"></i>
-        <span>Konfigurasi Parameter Simulasi Event-Driven Backtest</span>
+        <span>Konfigurasi Parameter Simulasi Event-Driven Backtest (Rule-Based)</span>
       </div>
       <span class="badge bg-dark border border-secondary text-muted">Bebas Look-Ahead Bias &bull; Fee Beli 0.15% / Jual 0.25%</span>
     </div>
 
-    <form action="{{ url_for('backtesting') }}" method="POST">
+    <form action="{{ url_for('backtesting') }}" method="GET">
       <div class="row g-3 align-items-end">
         <!-- Stock -->
         <div class="col-lg-3 col-md-4">
@@ -81,6 +81,8 @@
         </div>
       </div>
     </form>
+
+    {% include "_param_help.html" %}
   </div>
 
   <!-- ========================================== -->
@@ -95,7 +97,7 @@
           {{ summary.total_return_pct if summary else '0.0' }}%
         </div>
         <div class="small text-muted mt-1">
-          Buy & Hold: <span class="font-mono-num text-light">{{ summary.buy_and_hold_return_pct if summary else '0.0' }}%</span>
+          Buy &amp; Hold: <span class="font-mono-num text-light">{{ summary.buy_and_hold_return_pct if summary else '0.0' }}%</span>
         </div>
       </div>
     </div>
@@ -131,28 +133,28 @@
     <!-- Excess vs Benchmark -->
     <div class="col-xl-3 col-md-6">
       <div class="metric-box">
-        <div class="metric-title">Excess vs Buy & Hold (Alpha)</div>
+        <div class="metric-title">Excess vs Buy &amp; Hold (Alpha)</div>
         <div class="metric-value font-mono-num {% if summary and summary.excess_vs_buy_hold_pct >= 0 %}text-success{% else %}text-danger{% endif %}">
           {{ summary.excess_vs_buy_hold_pct if summary else '0.0' }}%
         </div>
         <div class="small text-muted mt-1">
-          Hari Sinyal Beli Fuzzy: <span class="font-mono-num text-light">{{ summary.fuzzy_buy_days if summary else 0 }}</span> dari {{ summary.valid_signal_days if summary else 0 }} hari valid
+          Hari Sinyal Beli (Rule-Based): <span class="font-mono-num text-light">{{ summary.rule_buy_days if summary else 0 }}</span> dari {{ summary.valid_signal_days if summary else 0 }} hari valid
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================== -->
-  <!-- EQUITY CURVE CHART (PLOTLY) -->
+  <!-- 6-PANE CANDLESTICK + ALL INDICATORS + EQUITY CURVE -->
   <!-- ========================================== -->
   <div class="card-terminal p-0 mb-3">
     <div class="card-header-terminal px-3 py-2">
       <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-graph-up text-success"></i>
-        <span>Grafik Kurva Pertumbuhan Modal (Equity Curve vs Benchmark Pasar)</span>
+        <i class="bi bi-bar-chart-steps text-success"></i>
+        <span>Grafik Candlestick, Indikator Teknikal (SMA, %B, RSI, MACD, ATR) &amp; Pertumbuhan Modal</span>
       </div>
       <div class="text-muted small">
-        <span class="badge bg-dark border border-secondary text-info">Simulasi Posisi Tunggal (Long Only)</span>
+        <span class="badge bg-dark border border-secondary text-info">6-Pane Interactive Chart &bull; Titik Sinyal BELI &amp; TP/SL</span>
       </div>
     </div>
     <div class="p-2">
@@ -169,7 +171,7 @@
         <i class="bi bi-journal-text text-warning"></i>
         <span>Riwayat Transaksi Perdagangan (Trade Log) &ndash; {{ selected_ticker }}</span>
       </div>
-      <span class="badge bg-dark border border-secondary text-light">Total: {{ trades | length }} Transaksi</span>
+      <span class="badge bg-dark border border-secondary text-light">Total: {{ trades | length }} Transaksi (Klik "Lihat Penalaran" untuk detail aturan yang memicu transaksi)</span>
     </div>
 
     {% if trades and trades | length > 0 %}
@@ -177,7 +179,8 @@
         <table class="table table-terminal align-middle mb-0">
           <thead class="sticky-top">
             <tr>
-              <th class="text-center" style="width: 50px;">#</th>
+              <th class="text-center" style="width: 45px;">#</th>
+              <th>Tgl Sinyal</th>
               <th>Tgl Masuk</th>
               <th>Tgl Keluar</th>
               <th class="text-end">Harga Masuk</th>
@@ -185,14 +188,16 @@
               <th class="text-end">Target TP</th>
               <th class="text-end">Stop Loss</th>
               <th>Alasan Keluar</th>
-              <th class="text-center">Skor Sinyal</th>
-              <th class="text-end">Net Return (%)</th>
+              <th class="text-center">Status Aturan</th>
+              <th class="text-end">Net Return</th>
+              <th class="text-center">Detail Saat Itu</th>
             </tr>
           </thead>
           <tbody>
             {% for t in trades %}
               <tr>
                 <td class="text-center text-muted font-mono-num">{{ loop.index }}</td>
+                <td class="font-mono-num text-info">{{ t.signal_date_str }}</td>
                 <td class="font-mono-num">{{ t.entry_date_str }}</td>
                 <td class="font-mono-num">{{ t.exit_date_str }}</td>
                 <td class="text-end font-mono-num text-white">Rp {{ "{:,.0f}".format(t.entry).replace(',', '.') }}</td>
@@ -212,9 +217,16 @@
                     <span class="badge bg-secondary font-mono-num">{{ t.exit_reason }}</span>
                   {% endif %}
                 </td>
-                <td class="text-center font-mono-num text-info">{{ t.signal_strength }}</td>
+                <td class="text-center">
+                  <span class="badge bg-success-subtle text-success font-mono-num">TERPENUHI</span>
+                </td>
                 <td class="text-end font-mono-num fw-bold {% if t.return_pct > 0 %}text-success{% else %}text-danger{% endif %}">
                   {{ "{:+.2f}%".format(t.return_pct) }}
+                </td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-outline-info btn-sm py-1 px-2" onclick="selectTradeSnapshot({{ loop.index0 }})">
+                    <i class="bi bi-search me-1"></i>Lihat Penalaran
+                  </button>
                 </td>
               </tr>
             {% endfor %}
@@ -230,5 +242,275 @@
     {% endif %}
   </div>
 
+  <!-- ========================================== -->
+  <!-- REAL-TIME HISTORICAL SIGNAL SNAPSHOT INSPECTOR -->
+  <!-- ========================================== -->
+  {% if trades and trades | length > 0 %}
+    <div id="signalInspectorPanel" class="card-terminal p-3 mb-3">
+      <div class="card-header-terminal px-0 pt-0 mb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-cpu-fill text-info fs-5"></i>
+          <span>Rekam Jejak Kondisi Indikator &amp; Aturan IF&ndash;THEN Saat Sinyal BELI Terjadi</span>
+        </div>
+        <!-- Trade Selector Pills -->
+        <div class="btn-group btn-group-sm flex-wrap" role="group">
+          {% for t in trades %}
+            <button type="button"
+                    id="btnTradeTab-{{ loop.index0 }}"
+                    onclick="selectTradeSnapshot({{ loop.index0 }})"
+                    class="btn {% if loop.first %}btn-info text-dark fw-bold{% else %}btn-outline-secondary text-light{% endif %}">
+              Trade #{{ loop.index }} ({{ t.signal_date_str }})
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% for t in trades %}
+        {% set snap = t.snapshot %}
+        <div id="tradeSnapshot-{{ loop.index0 }}" class="trade-snapshot-pane {% if not loop.first %}d-none{% endif %}">
+          
+          <!-- Banner Kronologi Kejadian Saat Itu -->
+          <div class="p-3 rounded bg-dark border border-info border-opacity-50 mb-3">
+            <div class="row align-items-center gy-2">
+              <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <span class="signal-buy-badge">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>SINYAL BELI TERPICU (TRANSAKSI #{{ loop.index }})</span>
+                  </span>
+                  <span class="text-info font-mono-num fw-bold">Tanggal Sinyal: {{ t.signal_date_str }} (Penutupan Pasar)</span>
+                </div>
+                <div class="small text-light lh-base">
+                  Pada penutupan pasar tanggal <strong>{{ t.signal_date_str }}</strong>, harga saham <strong>{{ selected_ticker }}</strong> ditutup di <strong>Rp {{ "{:,.0f}".format(snap.ohlcv.close).replace(',', '.') }}</strong> (Open: Rp {{ "{:,.0f}".format(snap.ohlcv.open).replace(',', '.') }}, High: Rp {{ "{:,.0f}".format(snap.ohlcv.high).replace(',', '.') }}, Low: Rp {{ "{:,.0f}".format(snap.ohlcv.low).replace(',', '.') }}).
+                  Karena filter validasi dan aturan beli <strong>IF&ndash;THEN (Rule-Based)</strong> terpenuhi, sistem mengeluarkan keputusan <strong>BELI</strong> yang dieksekusi pada pembukaan hari berikutnya (<strong>{{ t.entry_date_str }}</strong>) di harga <strong>Rp {{ "{:,.0f}".format(t.entry).replace(',', '.') }}</strong>.
+                </div>
+              </div>
+              <div class="col-lg-4 text-lg-end">
+                <div class="d-inline-block text-start text-lg-end p-2 rounded" style="background: rgba(15, 23, 42, 0.9); border: 1px solid #334155;">
+                  <div class="small text-muted">Hasil Akhir Transaksi ({{ t.exit_date_str }}):</div>
+                  <div class="fs-5 fw-bold font-mono-num {% if t.return_pct > 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ t.exit_reason }} @ Rp {{ "{:,.0f}".format(t.exit_price).replace(',', '.') }} ({{ "{:+.2f}%".format(t.return_pct) }})
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row gy-3 mb-3">
+            <!-- Kolom Kiri: Filter Validasi Tahap 3 & Target Risiko Saat Itu -->
+            <div class="col-xl-4 col-lg-5">
+              <div class="p-3 rounded bg-dark border border-secondary h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-uppercase text-muted small fw-bold">1. Cek Filter Validasi (Tahap 3)</span>
+                    <span class="badge bg-success-subtle text-success">LOLOS FILTER</span>
+                  </div>
+
+                  <!-- Filter 1: Tren Naik -->
+                  <div class="p-2 rounded mb-2" style="background: rgba(34, 197, 94, 0.06); border: 1px solid rgba(34, 197, 94, 0.3);">
+                    <div class="d-flex justify-content-between align-items-center small">
+                      <span class="fw-semibold text-light">Filter 1: Tren Naik (SMA20 &gt; SMA50)</span>
+                      <span class="badge bg-success text-white"><i class="bi bi-check-lg"></i> Valid</span>
+                    </div>
+                    <div class="font-mono-num small text-muted mt-1">
+                      SMA 20: <strong class="text-warning">Rp {{ "{:,.0f}".format(snap.indicators.sma_20).replace(',', '.') }}</strong> &gt;
+                      SMA 50: <strong class="text-info">Rp {{ "{:,.0f}".format(snap.indicators.sma_50).replace(',', '.') }}</strong>
+                    </div>
+                  </div>
+
+                  <!-- Filter 2: Dekat Minimum Lokal NPMM -->
+                  <div class="p-2 rounded mb-3" style="background: rgba(34, 197, 94, 0.06); border: 1px solid rgba(34, 197, 94, 0.3);">
+                    <div class="d-flex justify-content-between align-items-center small">
+                      <span class="fw-semibold text-light">Filter 2: Minimum Lokal NPMM (&plusmn;{{ params.near_pct }}%)</span>
+                      <span class="badge bg-success text-white"><i class="bi bi-check-lg"></i> Valid</span>
+                    </div>
+                    <div class="font-mono-num small text-muted mt-1">
+                      Close: <strong class="text-white">Rp {{ "{:,.0f}".format(snap.ohlcv.close).replace(',', '.') }}</strong> |
+                      Low {{ params.n_days }} Hari: <strong class="text-info">Rp {{ "{:,.0f}".format(snap.indicators.prior_n_day_low).replace(',', '.') }}</strong>
+                      (Jarak: <strong class="{% if snap.indicators.dist_to_low_pct >= 0 %}text-success{% else %}text-warning{% endif %}">{% if snap.indicators.dist_to_low_pct >= 0 %}+{% endif %}{{ snap.indicators.dist_to_low_pct }}%</strong>)
+                    </div>
+                  </div>
+
+                  <!-- Status Keputusan Rule-Based -->
+                  <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="text-muted">Status Evaluasi Aturan Beli:</span>
+                      <span class="fw-bold font-mono-num text-success">TERPENUHI (BELI)</span>
+                    </div>
+                    <div class="progress progress-dark">
+                      <div class="progress-bar bg-success" role="progressbar" style="width: 100%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Perhitungan Risiko ATR Saat Itu -->
+                <div class="border-top border-secondary pt-3 mt-2">
+                  <div class="small text-muted text-uppercase fw-semibold mb-2" style="font-size: 0.7rem;">
+                    Manajemen Risiko Saat Entry (ATR 14 = Rp {{ "{:,.0f}".format(snap.indicators.atr_14).replace(',', '.') }}):
+                  </div>
+                  <div class="row text-center g-2">
+                    <div class="col-4">
+                      <div class="metric-box py-2 px-1">
+                        <div class="metric-title" style="font-size: 0.62rem;">Entry (Open H+1)</div>
+                        <div class="font-mono-num fw-bold small text-white">Rp {{ "{:,.0f}".format(t.entry).replace(',', '.') }}</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="metric-box py-2 px-1" style="border-color: rgba(34, 197, 94, 0.4);">
+                        <div class="metric-title text-success" style="font-size: 0.62rem;">TP (+{{ params.tp_mult }}&times;ATR)</div>
+                        <div class="font-mono-num fw-bold small text-success">Rp {{ "{:,.0f}".format(t.tp).replace(',', '.') }}</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="metric-box py-2 px-1" style="border-color: rgba(239, 68, 68, 0.4);">
+                        <div class="metric-title text-danger" style="font-size: 0.62rem;">SL (-{{ params.sl_mult }}&times;ATR)</div>
+                        <div class="font-mono-num fw-bold small text-danger">Rp {{ "{:,.0f}".format(t.sl).replace(',', '.') }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Seluruh Indikator Teknikal & Status Pemicu Rule-Based Saat Itu -->
+            <div class="col-xl-8 col-lg-7">
+              <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="text-uppercase text-muted small fw-bold">
+                    2. Nilai Indikator Teknikal &amp; Status Pemicu Rule-Based ({{ t.signal_date_str }})
+                  </span>
+                  <span class="badge bg-dark border border-secondary text-info">3 Indikator (RSI, MACD, %B) + ATR</span>
+                </div>
+
+                {% set ev = snap.events %}
+                <div class="row g-2 mb-3">
+                  <!-- RSI 14 -->
+                  <div class="col-md-4 col-12">
+                    <div class="metric-box p-2">
+                      <div class="metric-title">RSI (14)</div>
+                      <div class="metric-value font-mono-num fs-5 text-warning">{{ snap.indicators.rsi_14 }}</div>
+                      <div class="small text-muted mt-1" style="font-size: 0.70rem;">
+                        Kemarin: {{ ev.rsi.prev if ev and ev.rsi and ev.rsi.prev is not none else '-' }}<br>
+                        {% if ev and ev.rsi %}
+                          <span class="fw-semibold {% if ev.rsi.touch_30_from_above %}text-success{% elif ev.rsi.touch_70_from_below %}text-danger{% else %}text-info{% endif %}">{{ ev.rsi.status }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- MACD -->
+                  <div class="col-md-4 col-12">
+                    <div class="metric-box p-2">
+                      <div class="metric-title">MACD Histogram</div>
+                      <div class="metric-value font-mono-num fs-5 {% if snap.indicators.macd_hist > 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "{:+.2f}".format(snap.indicators.macd_hist) }}
+                      </div>
+                      <div class="small text-muted mt-1" style="font-size: 0.70rem;">
+                        Kemarin: {{ ev.macd.prev if ev and ev.macd and ev.macd.prev is not none else '-' }}<br>
+                        {% if ev and ev.macd %}
+                          <span class="fw-semibold {% if ev.macd.cross_up_zero %}text-success{% elif ev.macd.cross_down_zero %}text-danger{% else %}text-muted{% endif %}">{{ ev.macd.status }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Indikator %B -->
+                  <div class="col-md-4 col-12">
+                    <div class="metric-box p-2">
+                      <div class="metric-title">Indikator %B</div>
+                      <div class="metric-value font-mono-num fs-5 text-info">{{ snap.indicators.bb_pct_b }}</div>
+                      <div class="small text-muted mt-1" style="font-size: 0.70rem;">
+                        Kemarin: {{ ev.bb.prev if ev and ev.bb and ev.bb.prev is not none else '-' }}<br>
+                        {% if ev and ev.bb %}
+                          <span class="fw-semibold {% if ev.bb.touch_0_from_above or ev.bb.cross_up_05 or ev.bb.bounce_up_05 %}text-success{% elif ev.bb.touch_1_from_below or ev.bb.cross_down_05 or ev.bb.reject_down_05 %}text-danger{% else %}text-muted{% endif %}">{{ ev.bb.status }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Narasi Penjelasan Sistem Saat Itu -->
+                <div class="p-2 rounded mb-3" style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);">
+                  <div class="signal-narration-title mb-1">
+                    <i class="bi bi-chat-quote-fill me-1"></i>Alasan Munculnya Sinyal BELI ({{ t.signal_date_str }}):
+                  </div>
+                  <div class="small text-light lh-base">
+                    {{ snap.explanation }}
+                  </div>
+                  <div class="signal-buy-callout">
+                    <span class="signal-buy-callout-label">
+                      <i class="bi bi-cpu me-1"></i>Rekomendasi sistem saat sinyal
+                    </span>
+                    <span class="signal-buy-callout-value">
+                      <i class="bi bi-check-circle-fill me-1"></i>BELI
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Evaluasi Aturan R1 - R10 Saat Itu -->
+                <div class="text-uppercase text-muted small fw-bold mb-2" style="font-size: 0.72rem;">
+                  3. Status Evaluasi Aturan IF&ndash;THEN (R1 &ndash; R10) Pada Tanggal {{ t.signal_date_str }}:
+                </div>
+                <div class="row g-2">
+                  {% for r in snap.all_rules %}
+                    <div class="col-md-6">
+                      <div class="rule-item mb-0 py-2 px-3 {% if r.consequent == 'BELI' and r.fired %}active-strong{% elif r.consequent == 'TAHAN' and r.fired %}active-weak{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <span class="fw-bold font-mono-num text-info">{{ r.id }} <span class="text-muted small">({{ r.indicator }})</span></span>
+                          <div>
+                            {% if r.fired %}
+                              <span class="badge bg-success text-white me-1" style="font-size: 0.62rem;">TERPICU (TRUE)</span>
+                            {% else %}
+                              <span class="badge bg-secondary bg-opacity-25 text-muted me-1" style="font-size: 0.62rem;">TIDAK TERPICU (FALSE)</span>
+                            {% endif %}
+                            <span class="badge {% if r.consequent == 'BELI' %}bg-success{% else %}bg-danger{% endif %} text-uppercase" style="font-size: 0.62rem;">
+                              {{ r.consequent }}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="small text-light font-mono-num mb-1" style="font-size: 0.74rem;">
+                          {{ r.description }}
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function selectTradeSnapshot(idx) {
+    document.querySelectorAll('.trade-snapshot-pane').forEach(function(el) {
+      el.classList.add('d-none');
+    });
+    const targetPane = document.getElementById('tradeSnapshot-' + idx);
+    if (targetPane) {
+      targetPane.classList.remove('d-none');
+    }
+
+    document.querySelectorAll('[id^="btnTradeTab-"]').forEach(function(btn) {
+      btn.className = 'btn btn-outline-secondary text-light';
+    });
+    const activeBtn = document.getElementById('btnTradeTab-' + idx);
+    if (activeBtn) {
+      activeBtn.className = 'btn btn-info text-dark fw-bold';
+    }
+
+    const panel = document.getElementById('signalInspectorPanel');
+    if (panel) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+</script>
 {% endblock %}

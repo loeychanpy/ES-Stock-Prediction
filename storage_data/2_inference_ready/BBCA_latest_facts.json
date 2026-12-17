@@ -2,35 +2,44 @@
     "metadata": {
         "ticker": "BBCA.JK",
         "code": "BBCA",
-        "date": "2026-11-02",
-        "timestamp_update": "2026-11-02 15:57:46 WIB",
-        "status_data": "FINAL (EOD)",
-        "source_csv_file": "storage_data\\2_inference_ready\\BBCA_clean_indicators.csv"
+        "date": "2026-11-30",
+        "timestamp_update": "2026-11-30 15:05:45 WIB",
+        "status_data": "SEMENTARA (Intraday Delayed ~15m)",
+        "source_csv_file": "C:\\Users\\Pongo\\OneDrive\\Dokumen\\TUGAS SEM 5\\Expert System\\Code\\storage_data\\2_inference_ready\\BBCA_clean_indicators.csv"
     },
     "price_volume": {
-        "open": 5025.0,
-        "high": 5100.0,
-        "low": 4970.0,
-        "close": 4990.0,
-        "volume": 176228300
+        "open": 6000.0,
+        "high": 6150.0,
+        "low": 5950.0,
+        "close": 5950.0,
+        "volume": 197034200
     },
-    "fuzzy_inputs": {
-        "rsi_14": 36.6878,
-        "macd_hist": -19.7949,
-        "bb_pct_b": 0.2736,
-        "volume_ratio": 0.4994
+    "indicator_inputs": {
+        "rsi_14": 63.1399,
+        "macd_hist": 74.2098,
+        "bb_pct_b": 0.8521
+    },
+    "previous_inputs": {
+        "rsi_14": 63.7995,
+        "macd_hist": 78.3149,
+        "bb_pct_b": 0.8994
+    },
+    "previous2_inputs": {
+        "rsi_14": 61.3122,
+        "macd_hist": 76.4158,
+        "bb_pct_b": 0.8683
     },
     "validation_filter": {
-        "sma_20": 5449.75,
-        "sma_50": 6002.4212,
+        "sma_20": 5502.4833,
+        "sma_50": 5614.6933,
         "is_uptrend": false,
-        "local_min_n": 4800.0,
+        "local_min_n": 5393.3543,
         "near_local_min": false,
         "signal_valid": false
     },
     "risk_management": {
-        "atr_14": 217.3107,
-        "initial_sl_estimate": 4664.03,
-        "initial_tp_estimate": 5641.93
+        "atr_14": 197.8298,
+        "initial_sl_estimate": 5752.17,
+        "initial_tp_estimate": 6345.66
     }
 }
